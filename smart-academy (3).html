@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Smart Academy">
+<meta name="theme-color" content="#1C2B33">
+<title>Smart Academy</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Crect width='180' height='180' rx='38' fill='%231C2B33'/%3E%3Ctext x='90' y='118' font-family='Georgia,serif' font-size='84' font-weight='700' fill='%23D9A441' text-anchor='middle'%3ESA%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' rx='14' fill='%231C2B33'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='30' font-weight='700' fill='%23D9A441' text-anchor='middle'%3ESA%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --ink:#1C2B33; --paper:#FAF7F0; --line:#E4DCC8; --brass:#B8863B; --brassLight:#D9A441;
+    --moss:#3F5D4A; --rust:#A8492E; --card:#FFFFFF; --sub:#8a8478; --chip:#F0ECE1;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0; height:100%; background:#DCD5C2;
+    font-family:'Iowan Old Style','Palatino Linotype',Georgia,serif; color:var(--ink);}
+  #shell{max-width:430px; margin:0 auto; min-height:100vh; background:var(--paper);
+    display:flex; flex-direction:column; position:relative; box-shadow:0 0 40px rgba(0,0,0,.15);
+    padding-bottom:env(safe-area-inset-bottom);}
+  .header{background:var(--ink); color:var(--paper); padding:22px 18px 16px; position:relative; overflow:hidden;
+    padding-top:calc(22px + env(safe-area-inset-top));}
+  .header .blob{position:absolute; top:-30px; right:-30px; width:120px; height:120px; border-radius:50%; background:rgba(184,134,59,.15);}
+  .eyebrow{font-size:11px; letter-spacing:2px; color:var(--brassLight); text-transform:uppercase; margin-bottom:4px;}
+  .brand{font-size:24px; font-weight:700; margin-bottom:2px;}
+  .date{font-size:12px; opacity:.7;}
+  .headrow{display:flex; justify-content:space-between; align-items:flex-start;}
+  .subheader{background:var(--ink); color:var(--paper); padding:18px 18px 16px; display:flex; align-items:center; gap:10px;
+    padding-top:calc(18px + env(safe-area-inset-top));}
+  .subheader .title{font-size:18px; font-weight:700; flex:1;}
+  .iconbtn{background:transparent; border:none; color:var(--paper); display:flex; cursor:pointer; padding:2px; font-size:16px; font-family:inherit;}
+  .logoutbtn{display:flex; align-items:center; gap:5px; border-radius:20px; padding:7px 12px; font-size:11.5px; font-weight:700;
+    border:1.5px solid rgba(217,164,65,.5); cursor:pointer; background:rgba(255,255,255,.08); color:var(--brassLight); font-family:inherit;}
+  #content{flex:1; overflow-y:auto; padding:0 18px 100px;}
+  #content.noNav{padding-bottom:24px;}
+  .sectiontitle{display:flex; align-items:center; justify-content:space-between; margin:22px 0 12px;}
+  .sectiontitle h2{margin:0; font-size:17px; font-weight:700;}
+  .addbtn{display:flex; align-items:center; gap:4px; background:var(--brass); color:#fff; border:none; border-radius:20px;
+    padding:6px 12px; font-size:12.5px; font-weight:600; cursor:pointer; font-family:inherit;}
+  .addbtn:disabled{background:#d8d2c3; cursor:not-allowed;}
+  .empty{border:1px dashed var(--line); border-radius:10px; padding:18px 14px; text-align:center; color:var(--sub); font-size:13px;}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px;}
+  .statcard{grid-column:auto; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px;
+    text-align:left; display:flex; align-items:center; justify-content:space-between; cursor:pointer; font-family:inherit;}
+  .statcard.wide{grid-column:1 / -1;}
+  .statcard .label{font-size:11px; color:var(--sub); margin-bottom:4px;}
+  .statcard .value{font-size:19px; font-weight:700;}
+  .statcard .ic{font-size:20px;}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:8px;}
+  .card.debt{border-left:4px solid var(--rust);}
+  .row-between{display:flex; justify-content:space-between; align-items:flex-start;}
+  .name{font-weight:700; font-size:14px;}
+  .meta{font-size:11.5px; color:var(--sub); margin-top:2px;}
+  .trash{background:transparent; border:none; color:#c2b8a3; padding:4px; cursor:pointer; font-size:15px;}
+  .balance{margin-top:8px; font-size:11.5px; font-weight:700;}
+  .balance.neg{color:var(--rust);} .balance.pos{color:var(--moss);}
+  .searchbox{position:relative; margin-top:10px;}
+  .searchbox input{width:100%; padding:9px 12px 9px 34px; border-radius:9px; border:1px solid var(--line);
+    font-size:13px; background:var(--card); color:var(--ink); font-family:inherit;}
+  .searchbox .ic{position:absolute; left:11px; top:9px; font-size:14px; color:#a89f8d;}
+  .daychip{width:22px; height:22px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
+    font-size:10px; font-weight:700; background:var(--chip); color:#c2b8a3; margin-right:6px;}
+  .daychip.on{background:var(--brass); color:#fff;}
+  .pill{padding:6px 14px; border-radius:18px; font-size:12px; font-weight:700; background:var(--chip); color:var(--sub);
+    border:none; cursor:pointer; font-family:inherit;}
+  .pill.active{background:var(--ink); color:#fff;}
+  .ministat{background:var(--chip); border-radius:8px; padding:7px 11px; display:inline-block; margin:0 6px 6px 0;}
+  .ministat .l{font-size:9.5px; color:var(--sub);} .ministat .v{font-size:12.5px; font-weight:700;}
+  .morecard{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; display:flex;
+    align-items:center; gap:12px; text-align:left; width:100%; cursor:pointer; margin-bottom:10px; font-family:inherit;}
+  .morecard .ic-wrap{width:40px; height:40px; border-radius:10px; background:var(--chip); display:flex; align-items:center;
+    justify-content:center; flex-shrink:0; font-size:19px;}
+  .morecard .t{font-weight:700; font-size:14px;} .morecard .d{font-size:11.5px; color:var(--sub); margin-top:1px;}
+  .statblock{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px;}
+  .statblock .ic{font-size:17px;} .statblock .v{font-size:15px; font-weight:700; margin-top:6px;}
+  .statblock .l{font-size:10.5px; color:var(--sub); margin-top:1px;}
+  .barchart{display:flex; align-items:flex-end; gap:8px; height:150px; padding:10px 4px 0;}
+  .barcol{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%;}
+  .bar{width:70%; background:var(--brass); border-radius:5px 5px 0 0; min-height:2px;}
+  .barlabel{font-size:9.5px; color:var(--sub); margin-top:5px;}
+  .progress{height:8px; border-radius:4px; background:var(--chip); overflow:hidden;}
+  .progress .fill{height:100%; background:var(--moss); border-radius:4px;}
+  nav#bottomnav{position:absolute; bottom:0; left:0; right:0; background:var(--card); border-top:1px solid var(--line);
+    display:flex; padding:8px 4px calc(12px + env(safe-area-inset-bottom));}
+  nav#bottomnav button{flex:1; background:transparent; border:none; display:flex; flex-direction:column; align-items:center;
+    gap:3px; padding:6px 2px; color:#9a9284; cursor:pointer; font-family:inherit;}
+  nav#bottomnav button.active{color:var(--brass); font-weight:700;}
+  nav#bottomnav .ic{font-size:19px;} nav#bottomnav .lb{font-size:9.5px;}
+  .overlay{position:absolute; inset:0; background:rgba(28,43,51,.45); display:flex; align-items:flex-end; z-index:60;}
+  .sheet{background:var(--paper); width:100%; border-radius:18px 18px 0 0; padding:18px 20px calc(26px + env(safe-area-inset-bottom));
+    max-height:85vh; overflow-y:auto; animation:slideUp .22s ease;}
+  @keyframes slideUp{from{transform:translateY(24px); opacity:0} to{transform:translateY(0); opacity:1}}
+  @keyframes fadeIn{from{opacity:0} to{opacity:1}}
+  .sheet-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;}
+  .sheet-head h3{margin:0; font-size:16px;}
+  .closebtn{background:var(--chip); border:none; border-radius:50%; width:28px; height:28px; display:flex; align-items:center;
+    justify-content:center; cursor:pointer; font-size:14px;}
+  .field{margin-bottom:12px;}
+  .field label{font-size:11.5px; color:var(--sub); display:block; margin-bottom:5px;}
+  .field input, .field select{width:100%; padding:10px 12px; border-radius:9px; border:1px solid var(--line);
+    font-size:13.5px; background:var(--card); color:var(--ink); font-family:inherit;}
+  .field input:focus, .field select:focus, button:focus-visible{outline:2px solid var(--brass); outline-offset:2px;}
+  .field .hint{font-size:10.5px; color:var(--sub); margin-top:4px;}
+  .submitbtn{width:100%; padding:12px; border-radius:10px; background:var(--brass); color:#fff; font-weight:700;
+    font-size:14px; margin-top:6px; border:none; cursor:pointer; font-family:inherit;}
+  .submitbtn:disabled{background:#d8d2c3; cursor:not-allowed;}
+  .toast{position:absolute; bottom:88px; left:50%; transform:translateX(-50%); background:var(--ink); color:var(--paper);
+    padding:10px 18px; border-radius:8px; font-size:13px; box-shadow:0 6px 18px rgba(0,0,0,.25); white-space:nowrap; z-index:70;
+    animation:fadeIn .2s ease;}
+  .fade{animation:fadeIn .25s ease;}
+  .attrow{display:flex; align-items:center; justify-content:space-between; background:var(--card); border:1px solid var(--line);
+    border-radius:10px; padding:11px 14px; margin-bottom:7px; cursor:pointer;}
+  .attrow.present{border-color:var(--moss);}
+  .check{width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    background:var(--chip); color:#c2b8a3; font-size:13px;}
+  .check.on{background:var(--moss); color:#fff;}
+  .daypick{width:32px; height:32px; border-radius:50%; background:var(--chip); color:var(--sub); font-size:11px;
+    font-weight:700; border:none; cursor:pointer; margin-right:6px; font-family:inherit;}
+  .daypick.on{background:var(--brass); color:#fff;}
+  .flexrow{display:flex; gap:10px;}
+  .flexrow > *{flex:1;}
+  .errline{font-size:11.5px; color:var(--rust); margin-top:-6px; margin-bottom:10px;}
+  #loginwrap{flex:1; display:flex; flex-direction:column; padding:0 22px; justify-content:center;}
+  .login-brand{text-align:center; margin-bottom:28px;}
+  .login-brand .mark{width:64px; height:64px; border-radius:16px; background:var(--ink); color:var(--brassLight);
+    display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:700; margin:0 auto 14px; font-family:Georgia,serif;}
+  .login-brand .title{font-size:22px; font-weight:700; color:var(--ink);}
+  .login-brand .sub{font-size:12px; color:var(--sub); margin-top:3px;}
+  .roletabs{display:flex; gap:8px; margin-bottom:20px; background:var(--chip); border-radius:12px; padding:4px;}
+  .roletabs button{flex:1; border:none; background:transparent; border-radius:9px; padding:9px 4px; font-size:12px;
+    font-weight:700; color:var(--sub); cursor:pointer; font-family:inherit;}
+  .roletabs button.active{background:var(--card); color:var(--ink); box-shadow:0 1px 4px rgba(0,0,0,.08);}
+  .login-card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px;}
+</style>
+</head>
+<body>
+<div id="shell">
+  <div id="header"></div>
+  <div id="content"></div>
+  <nav id="bottomnav"></nav>
+  <div id="overlay-root"></div>
+  <div id="toast-root"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyApEDjnwjlbR2zICP7DBWCJWudJGcaVYok",
+  authDomain: "smart-academy-lc.firebaseapp.com",
+  projectId: "smart-academy-lc",
+  storageBucket: "smart-academy-lc.firebasestorage.app",
+  messagingSenderId: "593886911031",
+  appId: "1:593886911031:web:9920f7fd4ca053ceccfdb2"
+};
+const fbApp = initializeApp(firebaseConfig);
+const db = getFirestore(fbApp);
+const dataDocRef = doc(db, "smart-academy", "main");
+const STORAGE_KEY = "smart-academy-data-v1";
+const SESSION_KEY = "smart-academy-session-v1";
+const ADMIN_USERNAME = "admin";
+const ADMIN_PASSWORD = "2026";
+function uid(){ return Math.random().toString(36).slice(2,10); }
+function money(n){ return (n||0).toLocaleString("uz-UZ") + " so'm"; }
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+const DAYS = ["Ya","Du","Se","Ch","Pa","Ju","Sh"];
+const DAY_NAMES = ["Yakshanba","Dushanba","Seshanba","Chorshanba","Payshanba","Juma","Shanba"];
+const MONTH_NAMES = ["Yan","Fev","Mar","Apr","May","Iyn","Iyl","Avg","Sen","Okt","Noy","Dek"];
+function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+function defaultData(){
+  return { teachers:[], students:[], groups:[], attendance:{}, payments:[], grades:[] };
+}
+
+const EMPTY_SHAPE = {students:[],groups:[],teachers:[],attendance:{},payments:[],grades:[]};
+
+function loadCachedData(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return Object.assign({}, EMPTY_SHAPE, JSON.parse(raw));
+  } catch(e){ console.error("Keshni o'qishda xatolik", e); }
+  return null;
+}
+function saveLocal(d){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); }
+  catch(e){ console.error("Lokal saqlashda xatolik", e); }
+}
+async function saveRemote(d){
+  try{ await setDoc(dataDocRef, d); return true; }
+  catch(e){ console.error("Bulutga saqlashda xatolik", e); showToast("⚠️ Internetga ulanolmadi - o'zgarish faqat shu qurilmada"); return false; }
+}
+async function loadInitialData(){
+  const cached = loadCachedData();
+  try{
+    const snap = await getDoc(dataDocRef);
+    if (snap.exists()){
+      const remote = Object.assign({}, EMPTY_SHAPE, snap.data());
+      saveLocal(remote);
+      return remote;
+    }
+  } catch(e){ console.error("Bulutdan o'qishda xatolik, keshdan foydalanilmoqda", e); }
+  const d = cached || Object.assign({}, EMPTY_SHAPE);
+  saveRemote(d);
+  return d;
+}
+function loadSession(){
+  try{ const raw = localStorage.getItem(SESSION_KEY); if (raw) return JSON.parse(raw); } catch(e){}
+  return null;
+}
+function saveSession(s){
+  try{ if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s)); else localStorage.removeItem(SESSION_KEY); } catch(e){}
+}
+
+let data = await loadInitialData();
+let ui = { tab:"home", modal:null, profileId:null, profileSub:"attendance", search:"",
+  session: loadSession(), loginRole:"admin", loginMode:"login", loginError:"", teacherTab:"groups", studentTab:"info" };
+
+onSnapshot(dataDocRef, (snap) => {
+  if (!snap.exists() || snap.metadata.hasPendingWrites) return;
+  data = Object.assign({}, EMPTY_SHAPE, snap.data());
+  saveLocal(data);
+  if (!ui.modal) render();
+}, (err) => console.error("Jonli yangilanishda xatolik", err));
+
+function persist(mutator){ mutator(data); saveLocal(data); render(); saveRemote(data); }
+function setUI(patch){ Object.assign(ui, patch); render(); }
+let toastTimer = null;
+function showToast(msg){
+  document.getElementById("toast-root").innerHTML = `<div class="toast">${esc(msg)}</div>`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { document.getElementById("toast-root").innerHTML = ""; }, 2000);
+}
+
+function sessionValid(){
+  const s = ui.session;
+  if (!s) return false;
+  if (s.role==="admin") return true;
+  if (s.role==="teacher") return !!teacherById(s.id);
+  if (s.role==="student") return !!data.students.find(x=>x.id===s.id);
+  return false;
+}
+function setSession(s){ ui.session=s; saveSession(s); ui.tab="home"; ui.teacherTab="groups"; ui.studentTab="info"; render(); }
+function logout(){ ui.session=null; saveSession(null); ui.loginRole="admin"; ui.loginMode="login"; ui.loginError=""; render(); }
+
+function groupById(id){ return data.groups.find(g=>g.id===id); }
+function teacherById(id){ return data.teachers.find(t=>t.id===id); }
+function studentBalance(studentId){
+  const st = data.students.find(s=>s.id===studentId);
+  if (!st) return 0;
+  const grp = groupById(st.groupId);
+  const price = grp ? grp.price : 0;
+  const paid = data.payments.filter(p=>p.studentId===studentId).reduce((s,p)=>s+p.amount,0);
+  return paid - price;
+}
+function monthIncome(){
+  const now = new Date();
+  return data.payments.filter(p=>{ const d=new Date(p.date); return d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear(); })
+    .reduce((s,p)=>s+p.amount,0);
+}
+function debtors(){ return data.students.filter(s=>studentBalance(s.id)<0); }
+function teacherStats(teacherId){
+  const groups = data.groups.filter(g=>g.teacherId===teacherId);
+  const weeklyHours = groups.reduce((s,g)=>s+g.days.length*(g.duration||1.5),0);
+  const studentCount = data.students.filter(s=>groups.some(g=>g.id===s.groupId)).length;
+  const t = teacherById(teacherId);
+  let salary = 0;
+  if (t) salary = t.salaryType==="fixed" ? t.salaryValue : t.salaryValue*studentCount;
+  return { groups, weeklyHours, studentCount, salary };
+}
+function studentAttendanceHistory(studentId, groupId){
+  const rows = [];
+  if (!groupId) return rows;
+  Object.entries(data.attendance).forEach(([key,rec])=>{
+    const [gid,date] = key.split("__");
+    if (gid===groupId && studentId in rec) rows.push({date, present: rec[studentId]});
+  });
+  return rows.sort((a,b)=> a.date<b.date?1:-1);
+}
+
+function usernameTaken(list, username, exceptId){
+  return list.some(x => x.username && x.username.toLowerCase()===username.toLowerCase() && x.id!==exceptId);
+}
+function addStudent(s){ persist(d=>d.students.push({id:uid(),...s})); showToast("O'quvchi qo'shildi"); }
+function updateStudent(id, patch){ persist(d=>{ d.students = d.students.map(s=> s.id===id ? {...s, ...patch} : s); }); showToast("Yangilandi"); }
+function removeStudent(id){ persist(d=>{ d.students=d.students.filter(s=>s.id!==id); d.payments=d.payments.filter(p=>p.studentId!==id); d.grades=d.grades.filter(g=>g.studentId!==id); }); showToast("O'quvchi o'chirildi"); }
+function addGroup(g){ persist(d=>d.groups.push({id:uid(),...g})); showToast("Guruh qo'shildi"); }
+function removeGroup(id){ persist(d=>{ d.groups=d.groups.filter(g=>g.id!==id); d.students=d.students.map(s=>s.groupId===id?{...s,groupId:null}:s); }); showToast("Guruh o'chirildi"); }
+function addTeacher(t){ persist(d=>d.teachers.push({id:uid(),...t})); showToast("O'qituvchi qo'shildi"); }
+function updateTeacher(id, patch){ persist(d=>{ d.teachers = d.teachers.map(t=> t.id===id ? {...t, ...patch} : t); }); showToast("Yangilandi"); }
+function removeTeacher(id){ persist(d=>{ d.teachers=d.teachers.filter(t=>t.id!==id); d.groups=d.groups.map(g=>g.teacherId===id?{...g,teacherId:null}:g); }); showToast("O'qituvchi o'chirildi"); }
+function addPayment(p){ persist(d=>d.payments.push({id:uid(),...p})); showToast("To'lov qayd etildi"); }
+function addGrade(g){ persist(d=>d.grades.push({id:uid(),...g})); showToast("Baho qo'shildi"); }
+function toggleAttendance(groupId,date,studentId){
+  persist(d=>{
+    const key = groupId+"__"+date;
+    const rec = { ...(d.attendance[key]||{}) };
+    rec[studentId] = !rec[studentId];
+    d.attendance[key] = rec;
+  });
+}
+
+function renderLogin(){
+  document.getElementById("header").innerHTML = "";
+  document.getElementById("bottomnav").innerHTML = "";
+  document.getElementById("overlay-root").innerHTML = "";
+  const role = ui.loginRole;
+  const mode = role==="admin" ? "login" : ui.loginMode;
+  let formHTML = "";
+
+  if (mode==="register"){
+    const isTeacher = role==="teacher";
+    formHTML = `
+      <div class="field"><label>Ism familiya (login sifatida ishlatiladi)</label><input id="regName" placeholder="Masalan: Aziz Aliyev"></div>
+      ${isTeacher ? `<div class="field"><label>Fan</label><input id="regSubject" placeholder="Masalan: Fizika"></div>` : ""}
+      <div class="field"><label>Telefon (ixtiyoriy)</label><input id="regPhone" placeholder="+998 90 000 00 00"></div>
+      <div class="field"><label>Parol</label><input id="regPass" type="password" placeholder="O'zingiz xohlagan parol"></div>
+      <div class="field"><label>Parolni tasdiqlang</label><input id="regPass2" type="password" placeholder="Parolni qayta kiriting" onkeydown="if(event.key==='Enter') doRegister()"></div>`;
+  } else {
+    formHTML = `
+      <div class="field"><label>Login</label><input id="loginUser" placeholder="Login" onkeydown="if(event.key==='Enter') document.getElementById('loginPass').focus()"></div>
+      <div class="field"><label>Parol</label><input id="loginPass" type="password" placeholder="Parol" onkeydown="if(event.key==='Enter') doLogin()"></div>`;
+  }
+
+  const switcher = role==="admin" ? "" : (mode==="register"
+    ? `<div class="field hint" style="text-align:center; margin-top:2px">Hisobingiz bormi? <a href="#" onclick="event.preventDefault(); setUI({loginMode:'login', loginError:''})" style="color:var(--brass); font-weight:700; text-decoration:none">Kirish</a></div>`
+    : `<div class="field hint" style="text-align:center; margin-top:2px">Hisobingiz yo'qmi? <a href="#" onclick="event.preventDefault(); setUI({loginMode:'register', loginError:''})" style="color:var(--brass); font-weight:700; text-decoration:none">Ro'yxatdan o'tish</a></div>`);
+
+  document.getElementById("content").className = "noNav";
+  document.getElementById("content").innerHTML = `
+    <div id="loginwrap">
+      <div class="login-brand">
+        <div class="mark">SA</div>
+        <div class="title">Smart Academy</div>
+        <div class="sub">O'quv markazi boshqaruv tizimi</div>
+      </div>
+      <div class="roletabs">
+        <button class="${role==='admin'?'active':''}" onclick="setUI({loginRole:'admin', loginMode:'login', loginError:''})">Admin</button>
+        <button class="${role==='teacher'?'active':''}" onclick="setUI({loginRole:'teacher', loginMode:'login', loginError:''})">O'qituvchi</button>
+        <button class="${role==='student'?'active':''}" onclick="setUI({loginRole:'student', loginMode:'login', loginError:''})">O'quvchi</button>
+      </div>
+      <div class="login-card">
+        ${formHTML}
+        ${ui.loginError ? `<div class="errline">${esc(ui.loginError)}</div>` : ""}
+        <button class="submitbtn" onclick="${mode==='register' ? 'doRegister()' : 'doLogin()'}">${mode==='register' ? "Ro'yxatdan o'tish" : "Kirish"}</button>
+        ${switcher}
+      </div>
+    </div>`;
+}
+function doLogin(){
+  const role = ui.loginRole;
+  const user = document.getElementById("loginUser").value.trim();
+  const pass = document.getElementById("loginPass").value;
+  if (role==="admin"){
+    if (user.toLowerCase()===ADMIN_USERNAME && pass===ADMIN_PASSWORD){ setSession({role:"admin"}); }
+    else setUI({loginError:"Login yoki parol noto'g'ri."});
+    return;
+  }
+  const list = role==="teacher" ? data.teachers : data.students;
+  const found = list.find(x => x.username && x.username.toLowerCase()===user.toLowerCase() && x.password===pass);
+  if (found) setSession({role, id:found.id});
+  else setUI({loginError:"Login yoki parol noto'g'ri."});
+}
+function doRegister(){
+  const role = ui.loginRole;
+  const name = document.getElementById("regName").value.trim();
+  const pass = document.getElementById("regPass").value;
+  const pass2 = document.getElementById("regPass2").value;
+  const phone = document.getElementById("regPhone").value.trim();
+  if (!name || !pass){ setUI({loginError:"Ism va parolni kiriting."}); return; }
+  if (pass !== pass2){ setUI({loginError:"Parollar mos kelmadi."}); return; }
+  const list = role==="teacher" ? data.teachers : data.students;
+  if (usernameTaken(list, name)){ setUI({loginError:"Bu ism bilan hisob allaqachon mavjud."}); return; }
+
+  if (role==="teacher"){
+    const subject = document.getElementById("regSubject").value.trim();
+    const rec = { name, phone, username:name, password:pass, subject, salaryType:"fixed", salaryValue:0 };
+    persist(d=>d.teachers.push({id:uid(),...rec}));
+    const t = data.teachers.find(x=>x.username && x.username.toLowerCase()===name.toLowerCase());
+    showToast("Ro'yxatdan o'tdingiz!");
+    setSession({role:"teacher", id:t.id});
+  } else {
+    const rec = { name, phone, username:name, password:pass, groupId:null };
+    persist(d=>d.students.push({id:uid(),...rec}));
+    const s = data.students.find(x=>x.username && x.username.toLowerCase()===name.toLowerCase());
+    showToast("Ro'yxatdan o'tdingiz!");
+    setSession({role:"student", id:s.id});
+  }
+}
+
+const SUBTAB_TITLES = { payments:"To'lovlar", teachers:"O'qituvchilar", reports:"Hisobotlar" };
+function logoutBtnHTML(){ return `<button class="logoutbtn" onclick="logout()">⏻ Chiqish</button>`; }
+function renderAdminHeader(){
+  const el = document.getElementById("header");
+  const sub = ["payments","teachers","reports"].includes(ui.tab);
+  if (sub){
+    el.innerHTML = `<div class="subheader">
+      <button class="iconbtn" onclick="setUI({tab:'more'})">←</button>
+      <div class="title">${SUBTAB_TITLES[ui.tab]}</div>
+      ${logoutBtnHTML()}
+    </div>`;
+  } else {
+    const dateStr = new Date().toLocaleDateString("uz-UZ",{day:"numeric",month:"long",year:"numeric"});
+    el.innerHTML = `<div class="header">
+      <div class="blob"></div>
+      <div class="headrow"><div class="eyebrow">O'quv markazi · Admin</div>${logoutBtnHTML()}</div>
+      <div class="brand">Smart Academy</div>
+      <div class="date">${dateStr}</div>
+    </div>`;
+  }
+}
+function renderAdminNav(){
+  const items = [
+    {id:"home",label:"Bosh sahifa",ic:"🏠"},
+    {id:"students",label:"O'quvchilar",ic:"👥"},
+    {id:"groups",label:"Guruhlar",ic:"📚"},
+    {id:"attendance",label:"Davomat",ic:"🗓️"},
+    {id:"more",label:"Ko'proq",ic:"⋯"},
+  ];
+  const isMore = ui.tab==="more" || ["payments","teachers","reports"].includes(ui.tab);
+  document.getElementById("bottomnav").innerHTML = items.map(it=>{
+    const active = it.id==="more" ? isMore : ui.tab===it.id;
+    return `<button class="${active?'active':''}" onclick="setUI({tab:'${it.id}'})">
+      <span class="ic">${it.ic}</span><span class="lb">${it.label}</span>
+    </button>`;
+  }).join("");
+}
+
+function renderHome(){
+  const debt = debtors();
+  return `<div class="fade">
+    <div class="grid2">
+      <button class="statcard" onclick="setUI({tab:'students'})"><div><div class="label">O'quvchilar</div><div class="value">${data.students.length}</div></div><div class="ic">👥</div></button>
+      <button class="statcard" onclick="setUI({tab:'groups'})"><div><div class="label">Guruhlar</div><div class="value">${data.groups.length}</div></div><div class="ic">📚</div></button>
+      <button class="statcard wide" onclick="setUI({tab:'payments'})"><div><div class="label">Shu oy tushum</div><div class="value">${money(monthIncome())}</div></div><div class="ic">📈</div></button>
+    </div>
+    <div class="sectiontitle"><h2>Qarzdorlar</h2></div>
+    ${debt.length===0 ? `<div class="empty">Hozircha qarzdorlar yo'q. Zo'r natija!</div>` :
+      debt.map(s=>`<div class="card debt row-between">
+        <div><div class="name">${esc(s.name)}</div><div class="meta">${esc(groupById(s.groupId)?.name || "Guruhsiz")}</div></div>
+        <span style="font-size:18px">⚠️</span>
+      </div>`).join("")}
+  </div>`;
+}
+
+function renderStudents(){
+  const q = ui.search.toLowerCase();
+  const list = data.students.filter(s=>s.name.toLowerCase().includes(q));
+  return `<div class="fade">
+    <div class="sectiontitle"><h2>O'quvchilar</h2><button class="addbtn" onclick="setUI({modal:{type:'student'}})">+ Qo'shish</button></div>
+    <div class="searchbox"><span class="ic">🔍</span><input value="${esc(ui.search)}" oninput="setUI({search:this.value})" placeholder="O'quvchini qidirish..."></div>
+    ${list.length===0 ? `<div class="empty" style="margin-top:12px">O'quvchi topilmadi. Yangi o'quvchi qo'shing.</div>` :
+      `<div style="margin-top:12px">` + list.map(s=>{
+        const bal = studentBalance(s.id);
+        return `<div class="card" onclick="setUI({profileId:'${s.id}', profileSub:'attendance', modal:{type:'profile'}})" style="cursor:pointer">
+          <div class="row-between">
+            <div><div class="name">${esc(s.name)}</div><div class="meta">${esc(groupById(s.groupId)?.name || "Guruhsiz")}</div>
+              ${s.username?`<div class="meta">🔑 ${esc(s.username)}</div>`:""}</div>
+            <button class="trash" onclick="event.stopPropagation(); removeStudent('${s.id}')">🗑️</button>
+          </div>
+          <div class="balance ${bal<0?'neg':'pos'}">${bal<0 ? "Qarz: "+money(Math.abs(bal)) : "Balans: "+money(bal)}</div>
+        </div>`;
+      }).join("") + `</div>`}
+  </div>`;
+}
+
+function renderGroups(){
+  const countIn = gid => data.students.filter(s=>s.groupId===gid).length;
+  return `<div class="fade">
+    <div class="sectiontitle"><h2>Guruhlar</h2><button class="addbtn" onclick="setUI({modal:{type:'group'}})">+ Qo'shish</button></div>
+    ${data.groups.length===0 ? `<div class="empty">Hali guruh yo'q. Birinchi guruhingizni yarating.</div>` :
+      data.groups.map(g=>{
+        const t = teacherById(g.teacherId);
+        const days = DAYS.map((d,i)=>`<span class="daychip ${g.days.includes(i)?'on':''}">${d}</span>`).join("");
+        return `<div class="card" style="padding:14px 16px; margin-top:10px">
+          <div class="row-between"><div class="name" style="font-size:14.5px">${esc(g.name)}</div>
+            <button class="trash" onclick="removeGroup('${g.id}')">🗑️</button></div>
+          <div class="meta">O'qituvchi: ${esc(t?.name || "Belgilanmagan")}</div>
+          <div style="margin-top:10px">${days}<span style="margin-left:6px; font-size:12px; font-weight:600">${g.time}</span></div>
+          <div class="row-between" style="margin-top:10px; font-size:12px">
+            <span style="color:var(--moss); font-weight:700">${countIn(g.id)} o'quvchi</span>
+            <span style="color:var(--brass); font-weight:700">${money(g.price)}/oy</span>
+          </div>
+        </div>`;
+      }).join("")}
+  </div>`;
+}
+
+function renderAttendance(){
+  if (data.groups.length===0) return `<div class="fade"><div class="sectiontitle"><h2>Davomat</h2></div><div class="empty">Avval guruh yarating.</div></div>`;
+  const gid = ui.attGroup || data.groups[0].id;
+  const date = ui.attDate || todayISO();
+  const students = data.students.filter(s=>s.groupId===gid);
+  const rec = data.attendance[gid+"__"+date] || {};
+  return `<div class="fade">
+    <div class="sectiontitle"><h2>Davomat</h2></div>
+    <div class="flexrow">
+      <select onchange="setUI({attGroup:this.value})">${data.groups.map(g=>`<option value="${g.id}" ${g.id===gid?"selected":""}>${esc(g.name)}</option>`).join("")}</select>
+      <input type="date" value="${date}" onchange="setUI({attDate:this.value})">
+    </div>
+    <div class="meta" style="margin:10px 0 4px">${DAY_NAMES[new Date(date).getDay()]}</div>
+    ${students.length===0 ? `<div class="empty">Bu guruhda o'quvchi yo'q.</div>` :
+      students.map(s=>{
+        const present = !!rec[s.id];
+        return `<div class="attrow ${present?'present':''}" onclick="toggleAttendance('${gid}','${date}','${s.id}')">
+          <span style="font-size:13.5px; font-weight:600">${esc(s.name)}</span>
+          <span class="check ${present?'on':''}">${present?'✓':''}</span>
+        </div>`;
+      }).join("")}
+  </div>`;
+}
+
+function renderMore(){
+  const items = [
+    {id:"payments",label:"To'lovlar",d:"To'lov tarixi va yangi to'lov",ic:"💳"},
+    {id:"teachers",label:"O'qituvchilar",d:"Ish haqi va dars soatlari",ic:"🎓"},
+    {id:"reports",label:"Hisobotlar",d:"Daromad grafigi va statistika",ic:"📊"},
+  ];
+  return `<div class="fade" style="margin-top:16px">` + items.map(it=>
+    `<button class="morecard" onclick="setUI({tab:'${it.id}'})">
+      <div class="ic-wrap">${it.ic}</div>
+      <div style="flex:1"><div class="t">${it.label}</div><div class="d">${it.d}</div></div>
+      <span style="color:#c2b8a3">›</span>
+    </button>`).join("") + `</div>`;
+}
+
+function renderPayments(){
+  const sorted = [...data.payments].sort((a,b)=> a.date<b.date?1:-1);
+  return `<div class="fade">
+    <div class="sectiontitle"><h2>To'lovlar tarixi</h2><button class="addbtn" onclick="setUI({modal:{type:'payment'}})">+ To'lov</button></div>
+    ${sorted.length===0 ? `<div class="empty">Hali to'lovlar qayd etilmagan.</div>` :
+      sorted.map(p=>{
+        const st = data.students.find(s=>s.id===p.studentId);
+        return `<div class="card row-between" style="align-items:center">
+          <div><div class="name" style="font-size:13.5px">${esc(st?st.name:"O'chirilgan o'quvchi")}</div>
+            <div class="meta">${p.date}${p.note?" · "+esc(p.note):""}</div></div>
+          <div style="font-weight:700; font-size:13.5px; color:var(--moss)">+${money(p.amount)}</div>
+        </div>`;
+      }).join("")}
+  </div>`;
+}
+
+function renderTeachers(){
+  return `<div class="fade">
+    <div class="sectiontitle"><h2>O'qituvchilar</h2><button class="addbtn" onclick="setUI({modal:{type:'teacher'}})">+ Qo'shish</button></div>
+    ${data.teachers.length===0 ? `<div class="empty">Hali o'qituvchi yo'q. Birinchisini qo'shing.</div>` :
+      data.teachers.map(t=>{
+        const st = teacherStats(t.id);
+        return `<div class="card" style="padding:14px 16px; margin-top:10px">
+          <div class="row-between"><div><div class="name" style="font-size:14.5px">${esc(t.name)}</div><div class="meta">${t.subject?esc(t.subject):"Fan belgilanmagan"}${t.username?" · 🔑 "+esc(t.username):""}</div></div>
+            <div style="display:flex; gap:4px">
+              <button class="trash" style="font-size:13px" onclick="setUI({modal:{type:'teacher', editId:'${t.id}'}})">✎</button>
+              <button class="trash" onclick="removeTeacher('${t.id}')">🗑️</button>
+            </div></div>
+          <div style="margin-top:10px">
+            <span class="ministat"><div class="l">Guruhlar</div><div class="v">${st.groups.length}</div></span>
+            <span class="ministat"><div class="l">Haftalik soat</div><div class="v">${st.weeklyHours} soat</div></span>
+            <span class="ministat"><div class="l">Ish haqi</div><div class="v" style="color:var(--brass)">${money(st.salary)}</div></span>
+          </div>
+        </div>`;
+      }).join("")}
+  </div>`;
+}
+
+function renderReports(){
+  const now = new Date();
+  const buckets = [];
+  for (let i=5;i>=0;i--){ const d=new Date(now.getFullYear(), now.getMonth()-i, 1); buckets.push({y:d.getFullYear(),m:d.getMonth(),label:MONTH_NAMES[d.getMonth()],total:0}); }
+  data.payments.forEach(p=>{ const d=new Date(p.date); const b=buckets.find(x=>x.y===d.getFullYear() && x.m===d.getMonth()); if(b) b.total+=p.amount; });
+  const max = Math.max(1, ...buckets.map(b=>b.total));
+  const totalAllTime = data.payments.reduce((s,p)=>s+p.amount,0);
+  const avgPerStudent = data.students.length ? Math.round(totalAllTime/data.students.length) : 0;
+  const debt = debtors();
+
+  let present=0, total=0;
+  Object.values(data.attendance).forEach(rec=>Object.values(rec).forEach(v=>{ total++; if(v) present++; }));
+  const attRate = total ? Math.round(present/total*100) : null;
+
+  return `<div class="fade">
+    <div class="sectiontitle"><h2>Oylik daromad (so'nggi 6 oy)</h2></div>
+    <div class="card" style="padding:14px 10px 6px">
+      <div class="barchart">${buckets.map(b=>{
+        const h = Math.max(4, Math.round(b.total/max*130));
+        return `<div class="barcol"><div class="bar" style="height:${h}px" title="${money(b.total)}"></div><div class="barlabel">${b.label}</div></div>`;
+      }).join("")}</div>
+    </div>
+    <div class="sectiontitle"><h2>Umumiy statistika</h2></div>
+    <div class="grid2" style="margin-top:0">
+      <div class="statblock"><div class="ic">💰</div><div class="v">${money(totalAllTime)}</div><div class="l">Jami tushum</div></div>
+      <div class="statblock"><div class="ic">📈</div><div class="v">${money(monthIncome())}</div><div class="l">Shu oy</div></div>
+      <div class="statblock"><div class="ic">👥</div><div class="v">${money(avgPerStudent)}</div><div class="l">O'rtacha/o'quvchi</div></div>
+      <div class="statblock"><div class="ic">⚠️</div><div class="v" style="color:${debt.length?'var(--rust)':'var(--moss)'}">${debt.length}</div><div class="l">Qarzdorlar</div></div>
+    </div>
+    ${attRate!==null ? `<div class="sectiontitle"><h2>Umumiy davomat</h2></div>
+      <div class="card" style="padding:14px 16px">
+        <div class="row-between" style="margin-bottom:8px"><span class="meta">Barcha guruhlar bo'yicha</span><span style="font-weight:700; color:var(--moss); font-size:13px">${attRate}%</span></div>
+        <div class="progress"><div class="fill" style="width:${attRate}%"></div></div>
+      </div>` : ""}
+  </div>`;
+}
+
+function renderAdminContent(){
+  const el = document.getElementById("content");
+  el.className = "";
+  const map = { home:renderHome, students:renderStudents, groups:renderGroups, attendance:renderAttendance,
+    more:renderMore, payments:renderPayments, teachers:renderTeachers, reports:renderReports };
+  el.innerHTML = (map[ui.tab] || renderHome)();
+}
+
+function renderTeacherHeader(){
+  const t = teacherById(ui.session.id);
+  const dateStr = new Date().toLocaleDateString("uz-UZ",{day:"numeric",month:"long",year:"numeric"});
+  document.getElementById("header").innerHTML = `<div class="header">
+    <div class="blob"></div>
+    <div class="headrow"><div class="eyebrow">O'qituvchi kabineti</div>${logoutBtnHTML()}</div>
+    <div class="brand">${esc(t.name)}</div>
+    <div class="date">${esc(t.subject)} · ${dateStr}</div>
+  </div>`;
+}
+function renderTeacherNav(){
+  const items = [
+    {id:"groups",label:"Guruhlarim",ic:"📚"},
+    {id:"attendance",label:"Davomat",ic:"🗓️"},
+    {id:"grades",label:"Baholar",ic:"⭐"},
+  ];
+  document.getElementById("bottomnav").innerHTML = items.map(it=>
+    `<button class="${ui.teacherTab===it.id?'active':''}" onclick="setUI({teacherTab:'${it.id}'})">
+      <span class="ic">${it.ic}</span><span class="lb">${it.label}</span></button>`).join("");
+}
+function myGroups(){ return data.groups.filter(g=>g.teacherId===ui.session.id); }
+function myStudents(){ const gs=myGroups(); return data.students.filter(s=>gs.some(g=>g.id===s.groupId)); }
+
+function renderTeacherGroupsTab(){
+  const groups = myGroups();
+  const stat = teacherStats(ui.session.id);
+  return `<div class="fade">
+    <div style="margin-top:16px">
+      <span class="ministat"><div class="l">Guruhlar</div><div class="v">${stat.groups.length}</div></span>
+      <span class="ministat"><div class="l">Haftalik soat</div><div class="v">${stat.weeklyHours} soat</div></span>
+      <span class="ministat"><div class="l">Ish haqi</div><div class="v" style="color:var(--brass)">${money(stat.salary)}</div></span>
+    </div>
+    <div class="sectiontitle"><h2>Mening guruhlarim</h2></div>
+    ${groups.length===0 ? `<div class="empty">Sizga hali guruh biriktirilmagan.</div>` :
+      groups.map(g=>{
+        const students = data.students.filter(s=>s.groupId===g.id);
+        const days = DAYS.map((d,i)=>`<span class="daychip ${g.days.includes(i)?'on':''}">${d}</span>`).join("");
+        return `<div class="card" style="padding:14px 16px; margin-top:10px">
+          <div class="name" style="font-size:14.5px">${esc(g.name)}</div>
+          <div style="margin-top:8px">${days}<span style="margin-left:6px; font-size:12px; font-weight:600">${g.time}</span></div>
+          <div class="meta" style="margin-top:8px; margin-bottom:4px">O'quvchilar (${students.length}):</div>
+          ${students.length===0 ? `<div class="meta">Hali o'quvchi yo'q</div>` :
+            students.map(s=>`<div class="meta">• ${esc(s.name)}${s.phone?" — "+esc(s.phone):""}</div>`).join("")}
+        </div>`;
+      }).join("")}
+  </div>`;
+}
+function renderTeacherAttendanceTab(){
+  const groups = myGroups();
+  if (groups.length===0) return `<div class="fade"><div class="sectiontitle"><h2>Davomat</h2></div><div class="empty">Sizga hali guruh biriktirilmagan.</div></div>`;
+  const gid = ui.attGroup && groups.some(g=>g.id===ui.attGroup) ? ui.attGroup : groups[0].id;
+  const date = ui.attDate || todayISO();
+  const students = data.students.filter(s=>s.groupId===gid);
+  const rec = data.attendance[gid+"__"+date] || {};
+  return `<div class="fade">
+    <div class="sectiontitle"><h2>Davomat</h2></div>
+    <div class="flexrow">
+      <select onchange="setUI({attGroup:this.value})">${groups.map(g=>`<option value="${g.id}" ${g.id===gid?"selected":""}>${esc(g.name)}</option>`).join("")}</select>
+      <input type="date" value="${date}" onchange="setUI({attDate:this.value})">
+    </div>
+    <div class="meta" style="margin:10px 0 4px">${DAY_NAMES[new Date(date).getDay()]}</div>
+    ${students.length===0 ? `<div class="empty">Bu guruhda o'quvchi yo'q.</div>` :
+      students.map(s=>{
+        const present = !!rec[s.id];
+        return `<div class="attrow ${present?'present':''}" onclick="toggleAttendance('${gid}','${date}','${s.id}')">
+          <span style="font-size:13.5px; font-weight:600">${esc(s.name)}</span>
+          <span class="check ${present?'on':''}">${present?'✓':''}</span>
+        </div>`;
+      }).join("")}
+  </div>`;
+}
+function renderTeacherGradesTab(){
+  const students = myStudents();
+  return `<div class="fade">
+    <div class="sectiontitle"><h2>Baholar</h2></div>
+    ${students.length===0 ? `<div class="empty">Sizning guruhlaringizda o'quvchi yo'q.</div>` :
+      students.map(s=>{
+        const grades = data.grades.filter(g=>g.studentId===s.id && g.groupId===s.groupId).sort((a,b)=> a.date<b.date?1:-1).slice(0,3);
+        return `<div class="card" style="padding:14px 16px; margin-top:10px">
+          <div class="row-between"><div class="name" style="font-size:14px">${esc(s.name)}</div>
+            <button class="addbtn" onclick="setUI({modal:{type:'grade', studentId:'${s.id}', groupId:'${s.groupId}'}})">+ Baho</button></div>
+          ${grades.length===0 ? `<div class="meta" style="margin-top:6px">Hali baho yo'q</div>` :
+            `<div style="margin-top:8px">` + grades.map(g=>
+              `<span class="ministat">⭐ ${g.score}/${g.maxScore} <span style="opacity:.6">· ${g.date}</span></span>`).join("") + `</div>`}
+        </div>`;
+      }).join("")}
+  </div>`;
+}
+function renderTeacherContent(){
+  const el = document.getElementById("content"); el.className = "";
+  const map = { groups:renderTeacherGroupsTab, attendance:renderTeacherAttendanceTab, grades:renderTeacherGradesTab };
+  el.innerHTML = (map[ui.teacherTab] || renderTeacherGroupsTab)() +
+    `<div style="margin-top:22px"><button class="submitbtn" style="background:var(--chip); color:var(--rust)" onclick="logout()">⏻ Profildan chiqish</button></div>`;
+}
+
+function renderStudentHeader(){
+  const s = data.students.find(x=>x.id===ui.session.id);
+  const dateStr = new Date().toLocaleDateString("uz-UZ",{day:"numeric",month:"long",year:"numeric"});
+  document.getElementById("header").innerHTML = `<div class="header">
+    <div class="blob"></div>
+    <div class="headrow"><div class="eyebrow">O'quvchi kabineti</div>${logoutBtnHTML()}</div>
+    <div class="brand">${esc(s.name)}</div>
+    <div class="date">${dateStr}</div>
+  </div>`;
+}
+function renderStudentContent(){
+  const el = document.getElementById("content");
+  el.className = "noNav";
+  const student = data.students.find(x=>x.id===ui.session.id);
+  const group = groupById(student.groupId);
+  const balance = studentBalance(student.id);
+  const history = studentAttendanceHistory(student.id, student.groupId);
+  const rate = history.length ? Math.round(history.filter(h=>h.present).length/history.length*100) : null;
+  const grades = data.grades.filter(g=>g.studentId===student.id).sort((a,b)=> a.date<b.date?1:-1);
+  const payments = data.payments.filter(p=>p.studentId===student.id).sort((a,b)=> a.date<b.date?1:-1);
+
+  el.innerHTML = `<div class="fade" style="margin-top:16px">
+    <div class="grid2">
+      <div class="statcard" style="cursor:default"><div><div class="label">Guruh</div><div class="value" style="font-size:14px">${esc(group?.name || "Guruhsiz")}</div></div></div>
+      <div class="statcard" style="cursor:default"><div><div class="label">Balans</div><div class="value" style="font-size:15px; color:${balance<0?'var(--rust)':'var(--moss)'}">${money(balance)}</div></div></div>
+    </div>
+    ${group ? `<div class="card" style="margin-top:14px"><div class="meta">Dars jadvali</div>
+        <div style="margin-top:8px">${DAYS.map((d,i)=>`<span class="daychip ${group.days.includes(i)?'on':''}">${d}</span>`).join("")}
+        <span style="margin-left:6px; font-size:12px; font-weight:600">${group.time}</span></div>
+      </div>` : ""}
+
+    <div class="sectiontitle"><h2>Davomat${rate!==null ? " · "+rate+"%" : ""}</h2></div>
+    ${history.length===0 ? `<div class="empty">Davomat tarixi hali yo'q.</div>` :
+      `<div style="max-height:220px; overflow-y:auto">` + history.map(h=>
+        `<div class="row-between" style="padding:8px 12px; background:var(--card); border:1px solid var(--line); border-radius:8px; margin-bottom:6px">
+          <span style="font-size:12.5px">${h.date}</span>
+          <span style="font-size:11px; font-weight:700; color:${h.present?'var(--moss)':'var(--rust)'}">${h.present?"Keldi":"Kelmadi"}</span>
+        </div>`).join("") + `</div>`}
+
+    <div class="sectiontitle"><h2>Baholarim</h2></div>
+    ${grades.length===0 ? `<div class="empty">Hali baho qo'yilmagan.</div>` :
+      grades.map(g=>`<div class="row-between" style="padding:9px 12px; background:var(--card); border:1px solid var(--line); border-radius:8px; margin-bottom:6px">
+        <div><div style="font-size:12.5px; font-weight:600">${esc(g.note||"Baho")}</div><div style="font-size:10.5px; color:var(--sub)">${g.date}</div></div>
+        <div style="display:flex; align-items:center; gap:4px; color:var(--brass); font-weight:700; font-size:13px">⭐ ${g.score}/${g.maxScore}</div>
+      </div>`).join("")}
+
+    <div class="sectiontitle"><h2>To'lovlarim</h2></div>
+    ${payments.length===0 ? `<div class="empty">Hali to'lov qayd etilmagan.</div>` :
+      payments.map(p=>`<div class="card row-between" style="align-items:center">
+        <div class="meta">${p.date}${p.note?" · "+esc(p.note):""}</div>
+        <div style="font-weight:700; font-size:13.5px; color:var(--moss)">+${money(p.amount)}</div>
+      </div>`).join("")}
+
+    <div style="margin-top:22px"><button class="submitbtn" style="background:var(--chip); color:var(--rust)" onclick="logout()">⏻ Profildan chiqish</button></div>
+  </div>`;
+}
+
+function sheetWrap(title, bodyHTML){
+  return `<div class="overlay" onclick="if(event.target===this) closeModal()">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="sheet-head"><h3>${title}</h3><button class="closebtn" onclick="closeModal()">✕</button></div>
+      ${bodyHTML}
+    </div>
+  </div>`;
+}
+function closeModal(){ ui.modal=null; render(); }
+
+function renderModal(){
+  const root = document.getElementById("overlay-root");
+  if (!ui.modal){ root.innerHTML=""; return; }
+  const role = ui.session ? ui.session.role : null;
+  const t = ui.modal.type;
+  if (role==="teacher" && t!=="grade"){ ui.modal=null; root.innerHTML=""; return; }
+  if (t==="student") root.innerHTML = studentModalHTML();
+  else if (t==="group") root.innerHTML = groupModalHTML();
+  else if (t==="teacher") root.innerHTML = teacherModalHTML();
+  else if (t==="payment") root.innerHTML = paymentModalHTML();
+  else if (t==="grade") root.innerHTML = gradeModalHTML();
+  else if (t==="profile") root.innerHTML = profileModalHTML();
+  else root.innerHTML = "";
+}
+
+function studentModalHTML(){
+  const groups = data.groups;
+  return sheetWrap("Yangi o'quvchi", `
+    <div class="field"><label>To'liq ismi</label><input id="f_name" placeholder="Masalan: Aziz Aliyev"></div>
+    <div class="field"><label>Telefon raqami</label><input id="f_phone" placeholder="+998 90 000 00 00"></div>
+    <div class="field"><label>Guruh</label><select id="f_group"><option value="">Guruhsiz</option>
+      ${groups.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select></div>
+    <div class="flexrow">
+      <div class="field"><label>Kabinet login</label><input id="f_username" placeholder="masalan: aziz"></div>
+      <div class="field"><label>Parol</label><input id="f_password" placeholder="masalan: 1234"></div>
+    </div>
+    <div class="field hint">O'quvchi shu login/parol bilan o'z kabinetiga kiradi.</div>
+    <div id="studentErr" style="display:none" class="errline"></div>
+    <button class="submitbtn" onclick="submitStudent()">Saqlash</button>
+  `);
+}
+function submitStudent(){
+  const name = document.getElementById("f_name").value.trim();
+  const username = document.getElementById("f_username").value.trim();
+  const password = document.getElementById("f_password").value;
+  if (!name) return;
+  if (username && usernameTaken(data.students, username)){
+    const e = document.getElementById("studentErr"); e.style.display="block"; e.textContent = "Bu login band, boshqasini tanlang.";
+    return;
+  }
+  addStudent({ name, phone: document.getElementById("f_phone").value.trim(), groupId: document.getElementById("f_group").value || null, username, password });
+  closeModal();
+}
+
+function groupModalHTML(){
+  const teachers = data.teachers;
+  ui._days = ui._days || [];
+  const teacherField = teachers.length===0
+    ? `<button class="submitbtn" style="background:var(--chip); color:var(--brass); text-align:left; padding:10px 12px" onclick="setUI({tab:'teachers', modal:null})">+ Avval o'qituvchi qo'shing</button>`
+    : `<select id="f_teacher">${teachers.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("")}</select>`;
+  return sheetWrap("Yangi guruh", `
+    <div class="field"><label>Guruh nomi</label><input id="f_gname" placeholder="Masalan: Matematika - C guruh"></div>
+    <div class="field"><label>O'qituvchi</label>${teacherField}</div>
+    <div class="field"><label>Oylik to'lov (so'm)</label><input id="f_price" type="number" placeholder="350000"></div>
+    <div class="field"><label>Dars kunlari</label><div id="daypicker">${DAYS.map((d,i)=>`<button type="button" class="daypick" data-i="${i}" onclick="toggleDayPick(${i})">${d}</button>`).join("")}</div></div>
+    <div class="flexrow">
+      <div class="field"><label>Dars vaqti</label><input id="f_time" type="time" value="16:00"></div>
+      <div class="field"><label>Davomiylik (soat)</label><input id="f_duration" type="number" step="0.5" value="1.5"></div>
+    </div>
+    <button class="submitbtn" ${teachers.length===0?'disabled':''} onclick="submitGroup()">Saqlash</button>
+  `);
+}
+function toggleDayPick(i){
+  ui._days = ui._days || [];
+  const idx = ui._days.indexOf(i);
+  if (idx>-1) ui._days.splice(idx,1); else ui._days.push(i);
+  document.querySelectorAll("#daypicker .daypick").forEach(btn=>{
+    btn.classList.toggle("on", ui._days.includes(Number(btn.dataset.i)));
+  });
+}
+function submitGroup(){
+  const name = document.getElementById("f_gname").value.trim();
+  const price = Number(document.getElementById("f_price").value);
+  const teacherSel = document.getElementById("f_teacher");
+  if (!name || !price || !teacherSel) return;
+  addGroup({ name, teacherId: teacherSel.value, price, time: document.getElementById("f_time").value,
+    duration: Number(document.getElementById("f_duration").value)||1.5, days: [...(ui._days||[])] });
+  ui._days = [];
+  closeModal();
+}
+
+function teacherModalHTML(){
+  const editId = ui.modal.editId;
+  const existing = editId ? teacherById(editId) : null;
+  ui._salaryType = ui._salaryType || (existing ? existing.salaryType : "fixed");
+  return sheetWrap(existing ? "O'qituvchini tahrirlash" : "Yangi o'qituvchi", `
+    <div class="field"><label>To'liq ismi</label><input id="f_tname" value="${existing?esc(existing.name):''}" placeholder="Masalan: Malika Yusupova" ${existing?'disabled':''}></div>
+    <div class="field"><label>Fan</label><input id="f_subject" value="${existing?esc(existing.subject||''):''}" placeholder="Masalan: Fizika"></div>
+    <div class="field"><label>Telefon raqami</label><input id="f_tphone" value="${existing?esc(existing.phone||''):''}" placeholder="+998 90 000 00 00"></div>
+    ${existing ? "" : `<div class="flexrow">
+      <div class="field"><label>Kabinet login</label><input id="f_tusername" placeholder="masalan: malika"></div>
+      <div class="field"><label>Parol</label><input id="f_tpassword" placeholder="masalan: 1234"></div>
+    </div>`}
+    <div class="field"><label>Ish haqi turi</label>
+      <button type="button" class="pill ${ui._salaryType==='fixed'?'active':''}" onclick="setSalaryType('fixed')">Belgilangan</button>
+      <button type="button" class="pill ${ui._salaryType==='per_student'?'active':''}" onclick="setSalaryType('per_student')">O'quvchi boshiga</button>
+    </div>
+    <div class="field"><label id="salaryLabel">${ui._salaryType==='fixed'?"Oylik ish haqi (so'm)":"1 o'quvchi uchun (so'm)"}</label><input id="f_salary" type="number" value="${existing?existing.salaryValue:''}" placeholder="3000000"></div>
+    <div id="teacherErr" style="display:none" class="errline"></div>
+    <button class="submitbtn" onclick="submitTeacher('${editId||''}')">Saqlash</button>
+  `);
+}
+function setSalaryType(v){ ui._salaryType=v; renderModal(); }
+function submitTeacher(editId){
+  const salaryValue = Number(document.getElementById("f_salary").value);
+  if (editId){
+    updateTeacher(editId, {
+      subject: document.getElementById("f_subject").value.trim(),
+      phone: document.getElementById("f_tphone").value.trim(),
+      salaryType: ui._salaryType||"fixed",
+      salaryValue: salaryValue||0,
+    });
+    ui._salaryType = "fixed";
+    closeModal();
+    return;
+  }
+  const name = document.getElementById("f_tname").value.trim();
+  const username = document.getElementById("f_tusername").value.trim();
+  if (!name || !salaryValue) return;
+  if (username && usernameTaken(data.teachers, username)){
+    const e = document.getElementById("teacherErr"); e.style.display="block"; e.textContent = "Bu login band, boshqasini tanlang.";
+    return;
+  }
+  addTeacher({ name, subject: document.getElementById("f_subject").value.trim(), phone: document.getElementById("f_tphone").value.trim(),
+    salaryType: ui._salaryType||"fixed", salaryValue, username, password: document.getElementById("f_tpassword").value });
+  ui._salaryType = "fixed";
+  closeModal();
+}
+
+function paymentModalHTML(){
+  const students = data.students;
+  return sheetWrap("To'lov qo'shish", `
+    <div class="field"><label>O'quvchi</label><select id="f_pstudent">${students.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select></div>
+    <div class="field"><label>Summa (so'm)</label><input id="f_pamount" type="number" placeholder="350000"></div>
+    <div class="field"><label>Sana</label><input id="f_pdate" type="date" value="${todayISO()}"></div>
+    <div class="field"><label>Izoh (ixtiyoriy)</label><input id="f_pnote" placeholder="Masalan: Avgust oyi"></div>
+    <button class="submitbtn" ${students.length===0?'disabled':''} onclick="submitPayment()">Saqlash</button>
+  `);
+}
+function submitPayment(){
+  const sel = document.getElementById("f_pstudent");
+  const amount = Number(document.getElementById("f_pamount").value);
+  if (!sel || !sel.value || !amount) return;
+  addPayment({ studentId: sel.value, amount, date: document.getElementById("f_pdate").value, note: document.getElementById("f_pnote").value.trim() });
+  closeModal();
+}
+
+function gradeModalHTML(){
+  const g = groupById(ui.modal.groupId);
+  return sheetWrap(`Baho qo'shish${g?" · "+esc(g.name):""}`, `
+    <div class="flexrow">
+      <div class="field"><label>Ball</label><input id="f_score" type="number" placeholder="87"></div>
+      <div class="field"><label>Maksimal ball</label><input id="f_maxscore" type="number" value="100"></div>
+    </div>
+    <div class="field"><label>Sana</label><input id="f_gdate" type="date" value="${todayISO()}"></div>
+    <div class="field"><label>Izoh (ixtiyoriy)</label><input id="f_gnote" placeholder="Masalan: Nazorat ishi"></div>
+    <button class="submitbtn" onclick="submitGrade()">Saqlash</button>
+  `);
+}
+function submitGrade(){
+  const score = document.getElementById("f_score").value;
+  if (score==="") return;
+  addGrade({ studentId: ui.modal.studentId, groupId: ui.modal.groupId, score:Number(score),
+    maxScore:Number(document.getElementById("f_maxscore").value)||100, date: document.getElementById("f_gdate").value,
+    note: document.getElementById("f_gnote").value.trim() });
+  closeModal();
+}
+
+function profileModalHTML(){
+  const student = data.students.find(s=>s.id===ui.profileId);
+  if (!student) return "";
+  const group = groupById(student.groupId);
+  const balance = studentBalance(student.id);
+  const grades = data.grades.filter(g=>g.studentId===student.id).sort((a,b)=> a.date<b.date?1:-1);
+  const history = studentAttendanceHistory(student.id, student.groupId);
+  const rate = history.length ? Math.round(history.filter(h=>h.present).length/history.length*100) : null;
+  const sub = ui.profileSub || "attendance";
+
+  const attBody = history.length===0 ? `<div class="empty">Davomat tarixi hali yo'q.</div>` :
+    `<div style="max-height:260px; overflow-y:auto">` + history.map(h=>
+      `<div class="row-between" style="padding:8px 12px; background:var(--card); border:1px solid var(--line); border-radius:8px; margin-bottom:6px">
+        <span style="font-size:12.5px">${h.date}</span>
+        <span style="font-size:11px; font-weight:700; color:${h.present?'var(--moss)':'var(--rust)'}">${h.present?"Keldi":"Kelmadi"}</span>
+      </div>`).join("") + `</div>`;
+
+  const gradesBody = `
+    <button class="addbtn" style="margin-bottom:10px; ${!student.groupId?'opacity:.5':''}" onclick="closeModal(); setUI({modal:{type:'grade', studentId:'${student.id}', groupId:'${student.groupId||''}'}})">+ Baho qo'shish</button>
+    ${grades.length===0 ? `<div class="empty">Hali baho qo'yilmagan.</div>` :
+      grades.map(g=>`<div class="row-between" style="padding:9px 12px; background:var(--card); border:1px solid var(--line); border-radius:8px; margin-bottom:6px">
+        <div><div style="font-size:12.5px; font-weight:600">${esc(g.note||"Baho")}</div><div style="font-size:10.5px; color:var(--sub)">${g.date}</div></div>
+        <div style="display:flex; align-items:center; gap:4px; color:var(--brass); font-weight:700; font-size:13px">⭐ ${g.score}/${g.maxScore}</div>
+      </div>`).join("")}
+  `;
+
+  return sheetWrap(esc(student.name), `
+    <div style="margin-bottom:14px">
+      <span class="ministat"><div class="l">Guruh</div><div class="v">${esc(group?.name || "Guruhsiz")}</div></span>
+      <span class="ministat"><div class="l">Balans</div><div class="v" style="color:${balance<0?'var(--rust)':'var(--moss)'}">${money(balance)}</div></span>
+      ${rate!==null ? `<span class="ministat"><div class="l">Davomat</div><div class="v">${rate}%</div></span>` : ""}
+      ${student.username ? `<span class="ministat"><div class="l">Login</div><div class="v">${esc(student.username)}</div></span>` : ""}
+    </div>
+    <div class="field" style="background:var(--chip); border-radius:10px; padding:10px 12px; margin-bottom:14px">
+      <label>Guruhni biriktirish / o'zgartirish (admin)</label>
+      <div class="flexrow" style="margin-top:4px">
+        <select id="editGroupSel">
+          <option value="">Guruhsiz</option>
+          ${data.groups.map(g=>`<option value="${g.id}" ${g.id===student.groupId?"selected":""}>${esc(g.name)}</option>`).join("")}
+        </select>
+        <button class="addbtn" onclick="updateStudent('${student.id}', {groupId: document.getElementById('editGroupSel').value || null}); closeModal();">Saqlash</button>
+      </div>
+    </div>
+    <div style="display:flex; gap:6px; margin-bottom:12px">
+      <button class="pill ${sub==='attendance'?'active':''}" onclick="setUI({profileSub:'attendance'})">Davomat</button>
+      <button class="pill ${sub==='grades'?'active':''}" onclick="setUI({profileSub:'grades'})">Baholar</button>
+    </div>
+    ${sub==='attendance' ? attBody : gradesBody}
+  `);
+}
+
+function render(){
+  if (!sessionValid()){
+    if (ui.session){ ui.session=null; saveSession(null); }
+    renderLogin();
+    return;
+  }
+  if (ui.session.role==="admin"){
+    renderAdminHeader(); renderAdminContent(); renderAdminNav(); renderModal();
+  } else if (ui.session.role==="teacher"){
+    renderTeacherHeader(); renderTeacherContent(); renderTeacherNav(); renderModal();
+  } else if (ui.session.role==="student"){
+    renderStudentHeader(); renderStudentContent();
+    document.getElementById("bottomnav").innerHTML = "";
+    document.getElementById("overlay-root").innerHTML = "";
+  }
+}
+window.setUI = setUI;
+window.logout = logout;
+window.doLogin = doLogin;
+window.doRegister = doRegister;
+window.closeModal = closeModal;
+window.toggleDayPick = toggleDayPick;
+window.setSalaryType = setSalaryType;
+window.submitStudent = submitStudent;
+window.submitGroup = submitGroup;
+window.submitTeacher = submitTeacher;
+window.submitPayment = submitPayment;
+window.submitGrade = submitGrade;
+window.removeStudent = removeStudent;
+window.removeGroup = removeGroup;
+window.removeTeacher = removeTeacher;
+window.toggleAttendance = toggleAttendance;
+window.updateStudent = updateStudent;
+
+render();
+</script>
+</body>
+</html>
